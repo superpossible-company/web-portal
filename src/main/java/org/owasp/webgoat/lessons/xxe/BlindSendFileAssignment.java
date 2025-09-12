@@ -53,7 +53,11 @@ public class BlindSendFileAssignment implements AssignmentEndpoint, Initializabl
   private void createSecretFileWithRandomContents(WebGoatUser user) {
     var fileContents = "WebGoat 8.0 rocks... (" + randomAlphabetic(10) + ")";
     userToFileContents.put(user, fileContents);
-    File targetDirectory = new File(webGoatHomeDirectory, "/XXE/" + user.getUsername());
+    String username = user.getUsername();
+    if (username.contains("..") || username.startsWith("/") || new File(username).isAbsolute()) {
+        throw new IllegalArgumentException("Invalid username");
+    }
+    File targetDirectory = new File(webGoatHomeDirectory, "/XXE/" + username);
     if (!targetDirectory.exists()) {
       targetDirectory.mkdirs();
     }
